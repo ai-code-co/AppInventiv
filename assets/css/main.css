@@ -1,0 +1,263 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Sticky stack: `AnnouncementTicker` + `AppHeader` (72px). Adjust if those change. */
+    --site-sticky-header-h: 7.25rem;
+    /* Fluid page width — scales with viewport (no fixed px cap) */
+    --container-max: min(100%, 99vw);
+  }
+
+  html {
+    @apply antialiased;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply font-sans text-neutral-900 bg-white;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+}
+
+@keyframes announcement-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes strategic-alliances-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes hero-trust-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    transform: translate3d(calc(-1 * var(--hero-trust-step)), 0, 0);
+  }
+  33% {
+    transform: translate3d(calc(-1 * var(--hero-trust-step)), 0, 0);
+  }
+  51% {
+    transform: translate3d(calc(-2 * var(--hero-trust-step)), 0, 0);
+  }
+  66% {
+    transform: translate3d(calc(-2 * var(--hero-trust-step)), 0, 0);
+  }
+  84% {
+    transform: translate3d(calc(-3 * var(--hero-trust-step)), 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(-3 * var(--hero-trust-step)), 0, 0);
+  }
+}
+
+@keyframes stats-showcase-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes compliance-row-loader {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@layer components {
+  /* Viewport below sticky header (first screen without scrolling the page). */
+  .hero-video-viewport-fill {
+    /* +2px prevents sub-pixel rounding gaps that can expose a white line below hero */
+    height: max(15rem, calc(100vh - var(--site-sticky-header-h) + 2px));
+    min-height: max(15rem, calc(100vh - var(--site-sticky-header-h) + 2px));
+  }
+
+  @supports (height: 100dvh) {
+    .hero-video-viewport-fill {
+      height: max(15rem, calc(100dvh - var(--site-sticky-header-h) + 2px));
+      min-height: max(15rem, calc(100dvh - var(--site-sticky-header-h) + 2px));
+    }
+  }
+
+  .announcement-marquee-root {
+    overflow: hidden;
+  }
+
+  .announcement-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: announcement-marquee 200s linear infinite;
+    will-change: transform;
+  }
+
+  .announcement-marquee-root:hover .announcement-marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Hero bottom-right trust chips: move one chip at a time, then pause. */
+  .hero-trust-marquee-root {
+    --hero-trust-chip-w: 10.5rem;
+    --hero-trust-chip-gap: 1.125rem;
+    --hero-trust-step: calc(var(--hero-trust-chip-w) + var(--hero-trust-chip-gap));
+    --hero-trust-edge-pad: 0.5rem;
+    overflow: hidden;
+    width: calc(
+      var(--hero-trust-chip-w) * 3 + var(--hero-trust-chip-gap) * 2 + var(--hero-trust-edge-pad) * 2
+    );
+    max-width: 100%;
+    padding-inline: var(--hero-trust-edge-pad);
+    mask-image: linear-gradient(
+      to right,
+      black,
+      black
+    );
+  }
+
+  .hero-trust-chip {
+    width: var(--hero-trust-chip-w);
+  }
+
+  .hero-trust-chip-logo {
+    filter: brightness(1.04) contrast(1.04);
+  }
+
+  @media (min-width: 640px) {
+    .hero-trust-marquee-root {
+      --hero-trust-chip-w: 11.75rem;
+    }
+  }
+
+  .hero-trust-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: var(--hero-trust-chip-gap);
+    animation: hero-trust-marquee 15s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .hero-trust-marquee-root:hover .hero-trust-marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .announcement-marquee-track {
+      animation: none;
+      transform: none;
+    }
+
+    .hero-trust-marquee-track {
+      animation: none;
+      transform: none;
+    }
+
+    .hero-trust-marquee-root {
+      mask-image: none;
+    }
+  }
+
+  .strategic-alliances-row {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  /* One child .strategic-alliances-strip = full duplicated row; -50% = exactly one loop */
+  .strategic-alliances-track {
+    display: flex;
+    width: max-content;
+    animation: strategic-alliances-marquee 56s linear infinite;
+    will-change: transform;
+  }
+
+  .strategic-alliances-track > * {
+    flex-shrink: 0;
+  }
+
+  /* Row 2: content moves left → right (opposite of row 1) */
+  .strategic-alliances-track--ltr {
+    animation-direction: reverse;
+    animation-duration: 62s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strategic-alliances-track {
+      animation: none;
+      transform: none;
+    }
+  }
+
+  .stats-showcase-marquee-root {
+    overflow: hidden;
+    width: 100%;
+    /* Don’t let height depend only on transformed children (avoids 0-height flash). */
+    min-height: 28rem;
+  }
+
+  .stats-showcase-marquee-track {
+    display: flex;
+    width: max-content;
+    align-items: stretch;
+    gap: 1.25rem;
+    animation: stats-showcase-marquee 80s linear infinite;
+  }
+
+  .stats-showcase-marquee-track > * {
+    flex-shrink: 0;
+  }
+
+  .stats-showcase-marquee-root:hover .stats-showcase-marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stats-showcase-marquee-track {
+      animation: none;
+      transform: none;
+    }
+  }
+
+  .compliance-row-loader-fill {
+    transform-origin: left center;
+    animation: compliance-row-loader 6s linear forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .compliance-row-loader-fill {
+      animation: none;
+      transform: scaleX(1);
+    }
+  }
+}
